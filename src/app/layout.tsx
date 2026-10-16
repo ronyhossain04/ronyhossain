@@ -22,7 +22,6 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
 
-  // Google Search Console verification
   verification: {
     google: "iPuR86ALnwFDSrLSyrhB6JDSja5XTrbmg-t9GUhPtvE",
   },
