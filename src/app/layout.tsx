@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     title: "Rony Hossain — Practical Articles",
     description: "Original, practical articles on technology, money, and living well.",
   },
-  icons: { icon: "/logo.svg" },
+  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Search, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,11 +46,9 @@ export function SiteHeader({
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
       <div className="container mx-auto flex h-16 items-center gap-3 px-4 md:px-6">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 shrink-0 group">
-          <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground font-serif font-bold text-lg shadow-sm transition-transform group-hover:scale-105">
-            R
-          </span>
-          <span className="font-serif text-xl font-bold tracking-tight hidden sm:block">
+        <Link href="/" className="flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80" aria-label="Rony Hossain home">
+          <Image src="/icon.svg" alt="" width={48} height={48} priority className="size-11" />
+          <span className="font-serif text-xl font-bold tracking-tight">
             Rony Hossain
           </span>
         </Link>

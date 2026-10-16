@@ -119,7 +119,7 @@ function ContactContent() {
         </p>
         <h2>Best ways to reach me</h2>
         <ul>
-          <li className="flex items-center gap-2"><Mail className="size-4 text-primary" /> <a href="mailto:hello@ronyhossain.com">hello@ronyhossain.com</a></li>
+          <li className="flex items-center gap-2"><Mail className="size-4 text-primary" /> <a href="mailto:ronyhossain16256@gmail.com">ronyhossain16256@gmail.com</a></li>
           <li className="flex items-center gap-2"><MessageSquare className="size-4 text-primary" /> Reply to any newsletter</li>
           <li className="flex items-center gap-2"><MapPin className="size-4 text-primary" /> Online, everywhere</li>
         </ul>
@@ -215,7 +215,7 @@ function PrivacyContent({ onNavigate }: { onNavigate: (p: StaticPageKey) => void
       </ul>
       <h2>Your rights</h2>
       <p>
-        You can request access to, correction of, or deletion of your personal data at any time. To exercise these rights, email <a href="mailto:privacy@ronyhossain.com">privacy@ronyhossain.com</a> and we&apos;ll respond within 30 days.
+        You can request access to, correction of, or deletion of your personal data at any time. To exercise these rights, email <a href="mailto:ronyhossain16256@gmail.com">ronyhossain16256@gmail.com</a> and we&apos;ll respond within 30 days.
       </p>
       <h2>Children&apos;s privacy</h2>
       <p>
@@ -264,7 +264,7 @@ function TermsContent({ onNavigate }: { onNavigate: (p: StaticPageKey) => void }
       </p>
       <h2>Contact</h2>
       <p>
-        Questions about these terms? Email <a href="mailto:hello@ronyhossain.com">hello@ronyhossain.com</a>.
+        Questions about these terms? Email <a href="mailto:ronyhossain16256@gmail.com">ronyhossain16256@gmail.com</a>.
       </p>
     </article>
   );
@@ -359,7 +359,7 @@ function AffiliateContent({ onNavigate }: { onNavigate: (p: StaticPageKey) => vo
       </p>
       <h2>Contact</h2>
       <p>
-        Questions about our affiliate relationships? Email <a href="mailto:hello@ronyhossain.com">hello@ronyhossain.com</a>.
+        Questions about our affiliate relationships? Email <a href="mailto:ronyhossain16256@gmail.com">ronyhossain16256@gmail.com</a>.
       </p>
     </article>
   );

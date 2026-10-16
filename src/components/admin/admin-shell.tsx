@@ -7,6 +7,7 @@ import { ArticleManager, type AdminArticle } from "./article-manager";
 import { ArticleEditor } from "./article-editor";
 import { CategoryManager } from "./category-manager";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { LayoutDashboard, FileText, FolderTree, LogOut, Menu, ExternalLink, Settings, BookOpen } from "lucide-react";
@@ -87,7 +88,7 @@ export function AdminShell({ onExit }: { onExit: (hash?: string) => void }) {
   const Sidebar = (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 p-5 border-b">
-        <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground font-serif font-bold text-lg">R</span>
+        <Image src="/icon.svg" alt="" width={36} height={36} className="size-9" />
         <div>
           <p className="font-serif font-bold text-sm leading-tight">Rony Hossain</p>
           <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Admin Console</p>
