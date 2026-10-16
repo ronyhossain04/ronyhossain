@@ -1,0 +1,61 @@
+// Rony Hossain Articles — Prisma schema
+// SQLite local DB (portable to Supabase Postgres later)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String // hashed in app layer
+  name      String
+  role      String   @default("owner")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  color       String? // accent color hint
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  articles    Article[]
+}
+
+model Article {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  excerpt       String
+  content       String // markdown
+  coverImage    String?
+  imageAlt      String?
+  status        String   @default("DRAFT") // DRAFT | PUBLISHED | UNPUBLISHED
+  tags          String? // comma-separated
+  focusKeyword  String? // primary SEO keyword for this article
+  seoTitle      String?
+  seoDescription String?
+  readMinutes   Int      @default(5)
+  featured      Boolean  @default(false)
+  authorName    String   @default("Rony Hossain")
+  publishedAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([featured])
+}
