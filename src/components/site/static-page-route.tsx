@@ -21,7 +21,7 @@ export function StaticPageRoute({ page }: { page: StaticPageKey }) {
   };
 
   const openArticle = (slug: string) => {
-    router.push(`/#article/${encodeURIComponent(slug)}`);
+    router.push(`/articles/${encodeURIComponent(slug)}`);
   };
 
   useEffect(() => {

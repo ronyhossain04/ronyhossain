@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { SiteHeader } from "./site-header";
 import { Hero } from "./hero";
 import { CategoryNav, type CategoryData } from "./category-nav";
 import { ArticleGrid } from "./article-grid";
 import { CategorySection } from "./category-section";
 import { SiteFooter } from "./site-footer";
-import { ArticleDetailPage } from "./article-detail-page";
 import { SearchDialog } from "./search-dialog";
 import { StaticPage } from "./static-page";
 import type { StaticPageKey } from "@/lib/static-pages";
@@ -16,13 +17,11 @@ import { Loader2, Sparkles, TrendingUp } from "lucide-react";
 import type { ArticleCardData } from "./article-card";
 
 export function PublicSite() {
+  const router = useRouter();
   const [articles, setArticles] = useState<ArticleCardData[]>([]);
   const [categories, setCategories] = useState<CategoryData[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-
-  // Article routing: when articleSlug is set, show full article page instead of homepage
-  const [articleSlug, setArticleSlug] = useState<string | null>(null);
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -47,7 +46,7 @@ export function PublicSite() {
     loadArticles(activeCategory); // eslint-disable-line react-hooks/set-state-in-effect
   }, [activeCategory, loadArticles]);
 
-  // Sync articleSlug + staticPageKey with URL hash
+  // Convert legacy article fragments to their independently addressable routes.
   useEffect(() => {
     const syncHash = () => {
       const h = window.location.hash;
@@ -59,17 +58,14 @@ export function PublicSite() {
       const isHome = h === "" || h === "#" || h === "#home";
 
       if (m) {
-        setArticleSlug(decodeURIComponent(m[1]));
-        setStaticPageKey(null);
+        router.replace(`/articles/${m[1]}`);
       } else if (staticMatch) {
         setStaticPageKey(staticMatch[1] as StaticPageKey);
-        setArticleSlug(null);
       } else if (isHome || h.startsWith("#category-") || isCategoryHash) {
-        // Returning to homepage — clear article/static view AND refetch articles
-        const wasViewingArticle = articleSlug || staticPageKey;
-        setArticleSlug(null);
+        // Returning to homepage — clear any static-page view and refresh articles.
+        const wasViewingStaticPage = staticPageKey;
         setStaticPageKey(null);
-        if (wasViewingArticle) {
+        if (wasViewingStaticPage) {
           loadArticles(activeCategory);
         }
         if (isCategoryHash) {
@@ -86,21 +82,12 @@ export function PublicSite() {
     syncHash();
     window.addEventListener("hashchange", syncHash);
     return () => window.removeEventListener("hashchange", syncHash);
-  }, [articleSlug, staticPageKey, activeCategory, loadArticles]);
+  }, [router, staticPageKey, activeCategory, loadArticles]);
 
-  // Navigate to an article (changes hash, which triggers the effect above)
+  // Article pages own their URL and history, including browser back/forward.
   const openArticle = useCallback((slug: string) => {
-    window.location.hash = `article/${slug}`;
-    setArticleSlug(slug);
-  }, []);
-
-  // Navigate back to homepage
-  const closeArticle = useCallback(() => {
-    setArticleSlug(null);
-    // Clear hash without jumping
-    history.pushState(null, "", window.location.pathname + window.location.search);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+    router.push(`/articles/${encodeURIComponent(slug)}`);
+  }, [router]);
 
   // Navigate to a static page (changes hash)
   const openStaticPage = useCallback((page: StaticPageKey) => {
@@ -114,8 +101,7 @@ export function PublicSite() {
   // the navigation properly whether we're on an article page or homepage
   const navigateToCategory = useCallback((slug: string) => {
     // If we're viewing an article or static page, go back to homepage first
-    if (articleSlug || staticPageKey) {
-      setArticleSlug(null);
+    if (staticPageKey) {
       setStaticPageKey(null);
       // Set hash to category — will trigger scroll after homepage renders
       // Use history.pushState to avoid browser default scroll
@@ -137,7 +123,7 @@ export function PublicSite() {
         window.location.hash = slug;
       }
     }
-  }, [articleSlug, staticPageKey]);
+  }, [staticPageKey]);
 
   // Navigate back to homepage
   const closeStaticPage = useCallback(() => {
@@ -167,33 +153,6 @@ export function PublicSite() {
   const nonFeatured = articles.filter((a) => a.id !== featuredArticle?.id);
   const latest = nonFeatured.slice(0, 9);
   const trending = [...nonFeatured].sort((a, b) => (b.readMinutes || 0) - (a.readMinutes || 0)).slice(0, 4);
-
-  // === Article detail page (full page, not modal) ===
-  if (articleSlug) {
-    return (
-      <div className="site-shell">
-        <SiteHeader onSearch={onSearch} onNavigateCategory={navigateToCategory} />
-        <main>
-          <ArticleDetailPage
-            slug={articleSlug}
-            onBack={closeArticle}
-            onOpenArticle={openArticle}
-          />
-        </main>
-        <SiteFooter />
-        {/* Search still accessible from header while viewing article */}
-        <SearchDialog
-          open={searchOpen}
-          onOpenChange={setSearchOpen}
-          initialQuery={searchQuery}
-          onOpenArticle={(s) => {
-            openArticle(s);
-            setSearchOpen(false);
-          }}
-        />
-      </div>
-    );
-  }
 
   // === Static page (full page, not modal) ===
   if (staticPageKey) {
@@ -247,9 +206,15 @@ export function PublicSite() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {trending.map((a, i) => (
-                  <button
+                  <Link
                     key={a.id}
-                    onClick={() => openArticle(a.slug)}
+                    href={`/articles/${encodeURIComponent(a.slug)}`}
+                    onClick={(event) => {
+                      if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                        event.preventDefault();
+                        openArticle(a.slug);
+                      }
+                    }}
                     className="text-left group"
                   >
                     <div className="flex items-baseline gap-2 mb-1">
@@ -261,7 +226,7 @@ export function PublicSite() {
                     <h3 className="font-serif font-semibold text-base leading-snug line-clamp-2 group-hover:text-primary transition-colors">
                       {a.title}
                     </h3>
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>

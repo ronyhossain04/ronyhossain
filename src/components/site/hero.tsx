@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
@@ -22,11 +23,18 @@ export function Hero({
           <Sparkles className="size-4 text-primary" />
           <span className="font-medium">Featured article</span>
         </div>
-        <article
-          className="grid lg:grid-cols-12 gap-6 lg:gap-10 cursor-pointer group"
-          onClick={() => onOpen(article.slug)}
-        >
-          <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-[16/11] overflow-hidden rounded-2xl bg-muted shadow-sm">
+        <article className="grid lg:grid-cols-12 gap-6 lg:gap-10 group">
+          <Link
+            href={`/articles/${encodeURIComponent(article.slug)}`}
+            onClick={(event) => {
+              if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault();
+                onOpen(article.slug);
+              }
+            }}
+            aria-label={`Read ${article.title}`}
+            className="lg:col-span-7 relative block aspect-[16/10] lg:aspect-[16/11] overflow-hidden rounded-2xl bg-muted shadow-sm"
+          >
             {article.coverImage && (
               <Image
                 src={article.coverImage}
@@ -46,23 +54,34 @@ export function Hero({
                 {cat.name}
               </Badge>
             )}
-          </div>
+          </Link>
           <div className="lg:col-span-5 flex flex-col justify-center">
             <div className="flex items-center gap-3 text-xs text-muted-foreground mb-4">
               <span>{article.publishedAt ? format(new Date(article.publishedAt), "MMMM d, yyyy") : ""}</span>
               <span className="size-1 rounded-full bg-muted-foreground/40" />
               <span>{article.readMinutes} min read</span>
             </div>
-            <h1 className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold leading-[1.1] mb-4 tracking-tight group-hover:text-primary transition-colors">
-              {article.title}
-            </h1>
+            <Link
+              href={`/articles/${encodeURIComponent(article.slug)}`}
+              onClick={(event) => {
+                if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                  event.preventDefault();
+                  onOpen(article.slug);
+                }
+              }}
+              className="block font-serif text-3xl md:text-4xl lg:text-5xl font-bold leading-[1.1] mb-4 tracking-tight group-hover:text-primary transition-colors"
+            >
+              <h1>{article.title}</h1>
+            </Link>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed mb-6 line-clamp-4">
               {article.excerpt}
             </p>
             <div className="flex items-center gap-3">
-              <Button size="lg" className="gap-2 group" onClick={(e) => { e.stopPropagation(); onOpen(article.slug); }}>
-                Read article
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              <Button asChild size="lg" className="gap-2 group">
+                <Link href={`/articles/${encodeURIComponent(article.slug)}`}>
+                  Read article
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
               </Button>
               <span className="text-sm text-muted-foreground">by {article.authorName || "Rony Hossain"}</span>
             </div>

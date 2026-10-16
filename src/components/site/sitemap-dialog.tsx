@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -135,11 +136,15 @@ export function SitemapDialog({
                     )}
                     <div className="grid sm:grid-cols-2 gap-2">
                       {g.items.map((a) => (
-                        <button
+                        <Link
                           key={a.id}
-                          onClick={() => {
-                            onOpenArticle(a.slug);
-                            onOpenChange(false);
+                          href={`/articles/${encodeURIComponent(a.slug)}`}
+                          onClick={(event) => {
+                            if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                              event.preventDefault();
+                              onOpenArticle(a.slug);
+                              onOpenChange(false);
+                            }
                           }}
                           className="group flex items-start gap-3 p-3 rounded-lg border border-border/50 hover:border-border hover:bg-accent/40 transition-all text-left"
                         >
@@ -157,7 +162,7 @@ export function SitemapDialog({
                             </div>
                           </div>
                           <ArrowUpRight className="size-3.5 text-muted-foreground/50 group-hover:text-primary transition-colors shrink-0 mt-1" />
-                        </button>
+                        </Link>
                       ))}
                     </div>
                     <Separator className="mt-6" />
@@ -174,11 +179,15 @@ export function SitemapDialog({
                     </div>
                     <div className="grid sm:grid-cols-2 gap-2">
                       {uncategorized.map((a) => (
-                        <button
+                        <Link
                           key={a.id}
-                          onClick={() => {
-                            onOpenArticle(a.slug);
-                            onOpenChange(false);
+                          href={`/articles/${encodeURIComponent(a.slug)}`}
+                          onClick={(event) => {
+                            if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                              event.preventDefault();
+                              onOpenArticle(a.slug);
+                              onOpenChange(false);
+                            }
                           }}
                           className="group flex items-start gap-3 p-3 rounded-lg border border-border/50 hover:border-border hover:bg-accent/40 transition-all text-left"
                         >
@@ -187,7 +196,7 @@ export function SitemapDialog({
                             <p className="font-medium text-sm leading-snug line-clamp-2 group-hover:text-primary transition-colors">{a.title}</p>
                             {a.publishedAt && <p className="text-xs text-muted-foreground mt-1">{format(new Date(a.publishedAt), "MMM d, yyyy")}</p>}
                           </div>
-                        </button>
+                        </Link>
                       ))}
                     </div>
                   </section>

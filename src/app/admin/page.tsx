@@ -6,8 +6,8 @@ import { AdminShell } from "@/components/admin/admin-shell";
 export default function AdminPage() {
   const router = useRouter();
 
-  const navigateToPublicSite = (hash?: string) => {
-    router.push(hash ? `/#${hash}` : "/");
+  const navigateToPublicSite = (path?: string) => {
+    router.push(path || "/");
   };
 
   return <AdminShell onExit={navigateToPublicSite} />;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Search, X, Loader2, SearchX } from "lucide-react";
@@ -97,11 +98,15 @@ export function SearchDialog({
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground mb-3">{results.length} result{results.length === 1 ? "" : "s"}</p>
                 {results.map((a) => (
-                  <button
+                  <Link
                     key={a.id}
-                    onClick={() => {
-                      onOpenArticle(a.slug);
-                      onOpenChange(false);
+                    href={`/articles/${encodeURIComponent(a.slug)}`}
+                    onClick={(event) => {
+                      if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                        event.preventDefault();
+                        onOpenArticle(a.slug);
+                        onOpenChange(false);
+                      }
                     }}
                     className="w-full text-left p-3 rounded-lg hover:bg-accent/60 transition-colors flex gap-3"
                   >
@@ -114,7 +119,7 @@ export function SearchDialog({
                         </span>
                       )}
                     </div>
-                  </button>
+                  </Link>
                 ))}
               </div>
             )}

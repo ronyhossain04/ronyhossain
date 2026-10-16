@@ -14,29 +14,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/affiliate-disclosure`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.4 },
   ];
 
-  // All categories
-  const categories = await db.category.findMany({
-    orderBy: { name: "asc" },
-  });
-  const categoryEntries: MetadataRoute.Sitemap = categories.map((c) => ({
-    url: `${SITE_URL}/#category-${c.slug}`,
-    lastModified: c.updatedAt,
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
-
-  // All published articles only (drafts/unpublished excluded per PRD)
+  // Only published articles have public, indexable article routes.
   const articles = await db.article.findMany({
     where: { status: "PUBLISHED" },
     orderBy: { publishedAt: "desc" },
     select: { slug: true, updatedAt: true },
   });
   const articleEntries: MetadataRoute.Sitemap = articles.map((a) => ({
-    url: `${SITE_URL}/#article/${a.slug}`,
+    url: `${SITE_URL}/articles/${a.slug}`,
     lastModified: a.updatedAt,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
-  return [...staticPages, ...categoryEntries, ...articleEntries];
+  const uniqueEntries = new Map<string, MetadataRoute.Sitemap[number]>();
+  for (const entry of [...staticPages, ...articleEntries]) {
+    uniqueEntries.set(entry.url, entry);
+  }
+
+  return [...uniqueEntries.values()];
 }

@@ -13,8 +13,9 @@ import { toast } from "sonner";
 import { ArticleCard } from "./article-card";
 import type { ArticleCardData } from "./article-card";
 import { buildArticleToc, createHeadingIdGenerator } from "@/lib/article-headings";
+import { SITE_URL } from "@/lib/site-config";
 
-type FullArticle = {
+export type FullArticle = {
   id: string;
   title: string;
   slug: string;
@@ -35,39 +36,54 @@ type FullArticle = {
 type Related = ArticleCardData;
 
 function BlogPostingJsonLd({ article, url }: { article: FullArticle; url: string }) {
+  const image = article.coverImage
+    ? new URL(article.coverImage, SITE_URL).toString()
+    : undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: article.title,
     description: article.seoDescription || article.excerpt,
-    image: article.coverImage ? [article.coverImage] : undefined,
-    datePublished: article.publishedAt,
-    dateModified: article.updatedAt || article.publishedAt,
+    image: image ? [image] : undefined,
+    ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
+    ...(article.updatedAt || article.publishedAt
+      ? { dateModified: article.updatedAt || article.publishedAt }
+      : {}),
     author: { "@type": "Person", name: article.authorName || "Rony Hossain" },
     publisher: {
       "@type": "Organization",
       name: "Rony Hossain",
-      logo: { "@type": "ImageObject", url: "/logo.svg" },
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.svg` },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    keywords: article.tags,
-    articleSection: article.category?.name,
+    ...(article.tags ? { keywords: article.tags } : {}),
+    ...(article.category?.name ? { articleSection: article.category.name } : {}),
   };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />;
+  const serialized = JSON.stringify(jsonLd)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialized }} />;
 }
 
 export function ArticleDetailPage({
   slug,
+  initialArticle,
+  initialRelated,
   onBack,
   onOpenArticle,
 }: {
   slug: string;
+  initialArticle?: FullArticle;
+  initialRelated?: Related[];
   onBack: () => void;
   onOpenArticle: (slug: string) => void;
 }) {
-  const [article, setArticle] = useState<FullArticle | null>(null);
-  const [related, setRelated] = useState<Related[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [article, setArticle] = useState<FullArticle | null>(initialArticle || null);
+  const [related, setRelated] = useState<Related[]>(initialRelated || []);
+  const [loading, setLoading] = useState(!initialArticle);
   const [error, setError] = useState<string | null>(null);
   const [activeHeading, setActiveHeading] = useState("");
 
@@ -78,6 +94,8 @@ export function ArticleDetailPage({
 
   // Fetch article
   useEffect(() => {
+    if (initialArticle?.slug === slug) return;
+
     let cancelled = false;
     setLoading(true); // eslint-disable-line react-hooks/set-state-in-effect
     setError(null);
@@ -101,7 +119,7 @@ export function ArticleDetailPage({
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, initialArticle, initialRelated]);
 
   // Scroll-spy for the TOC
   useEffect(() => {
@@ -129,7 +147,7 @@ export function ArticleDetailPage({
   const toc = useMemo(() => (article ? buildArticleToc(article.content) : []), [article]);
 
   const share = async () => {
-    const url = `${window.location.origin}/#article/${article?.slug}`;
+    const url = `${SITE_URL}/articles/${article?.slug}`;
     try {
       if (navigator.share) {
         await navigator.share({ title: article?.title, url });
@@ -142,7 +160,7 @@ export function ArticleDetailPage({
     }
   };
 
-  const shareUrl = article ? `${typeof window !== "undefined" ? window.location.origin : ""}/#article/${article.slug}` : "";
+  const shareUrl = article ? `${SITE_URL}/articles/${article.slug}` : "";
 
   if (loading) {
     return (
@@ -168,7 +186,7 @@ export function ArticleDetailPage({
 
   return (
     <>
-      <BlogPostingJsonLd article={article} url={`/articles/${article.slug}`} />
+      <BlogPostingJsonLd article={article} url={`${SITE_URL}/articles/${article.slug}`} />
 
       {/* Cover image — full width hero */}
       {article.coverImage && (
@@ -368,6 +386,12 @@ export function ArticleDetailPage({
                   a: ({ href, children }) => {
                     if (href && (href.startsWith("javascript:") || href.startsWith("data:"))) {
                       return <span>{children}</span>;
+                    }
+                    const legacyArticleSlug = href?.match(
+                      /^(?:https:\/\/ronyhossain\.online)?\/?#article\/(.+)$/
+                    )?.[1];
+                    if (legacyArticleSlug) {
+                      return <a href={`/articles/${encodeURIComponent(legacyArticleSlug)}`}>{children}</a>;
                     }
                     return <a href={href} target={href?.startsWith("http") ? "_blank" : undefined} rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}>{children}</a>;
                   },

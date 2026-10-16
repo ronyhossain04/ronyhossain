@@ -18,7 +18,7 @@ import { toast } from "sonner";
 type Tab = "dashboard" | "articles" | "categories" | "settings";
 type EditorState = { mode: "list" } | { mode: "new" } | { mode: "edit"; article: AdminArticle };
 
-export function AdminShell({ onExit }: { onExit: (hash?: string) => void }) {
+export function AdminShell({ onExit }: { onExit: (path?: string) => void }) {
   const { admin, checking, logout, refresh } = useAdminSession();
   const [tab, setTab] = useState<Tab>("dashboard");
   const [editorState, setEditorState] = useState<EditorState>({ mode: "list" });
@@ -82,7 +82,7 @@ export function AdminShell({ onExit }: { onExit: (hash?: string) => void }) {
 
   // View a specific article on the public site (exits admin and opens the article)
   const viewOnSite = (slug: string) => {
-    onExit(`article/${slug}`);
+    onExit(`/articles/${encodeURIComponent(slug)}`);
   };
 
   const Sidebar = (

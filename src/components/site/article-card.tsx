@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -42,15 +43,28 @@ export function ArticleCard({
   variant?: "default" | "compact" | "featured";
 }) {
   const cat = article.category;
+  const handleOpen = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    ) {
+      event.preventDefault();
+      onOpen(article.slug);
+    }
+  };
 
   if (variant === "featured") {
     return (
-      <article
+      <Link
+        href={`/articles/${encodeURIComponent(article.slug)}`}
+        onClick={handleOpen}
         className={cn(
-          "group relative overflow-hidden rounded-2xl bg-card border border-border/60 shadow-sm hover:shadow-lg transition-all cursor-pointer",
+          "group relative block overflow-hidden rounded-2xl bg-card border border-border/60 shadow-sm hover:shadow-lg transition-all",
           className
         )}
-        onClick={() => onOpen(article.slug)}
       >
         <div className="grid md:grid-cols-2 gap-0">
           <div className="relative aspect-[16/10] md:aspect-auto md:h-full overflow-hidden bg-muted">
@@ -89,15 +103,16 @@ export function ArticleCard({
             </div>
           </div>
         </div>
-      </article>
+      </Link>
     );
   }
 
   if (variant === "compact") {
     return (
-      <article
-        className={cn("group flex gap-3 cursor-pointer", className)}
-        onClick={() => onOpen(article.slug)}
+      <Link
+        href={`/articles/${encodeURIComponent(article.slug)}`}
+        onClick={handleOpen}
+        className={cn("group flex gap-3", className)}
       >
         <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
           {article.coverImage && (
@@ -121,17 +136,18 @@ export function ArticleCard({
           </h3>
           <p className="text-xs text-muted-foreground mt-1">{formatDate(article.publishedAt)}</p>
         </div>
-      </article>
+      </Link>
     );
   }
 
   return (
-    <article
+    <Link
+      href={`/articles/${encodeURIComponent(article.slug)}`}
+      onClick={handleOpen}
       className={cn(
-        "group flex flex-col overflow-hidden rounded-xl bg-card border border-border/60 hover:border-border hover:shadow-md transition-all cursor-pointer",
+        "group flex flex-col overflow-hidden rounded-xl bg-card border border-border/60 hover:border-border hover:shadow-md transition-all",
         className
       )}
-      onClick={() => onOpen(article.slug)}
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-muted">
         {article.coverImage && (
@@ -168,6 +184,6 @@ export function ArticleCard({
           </span>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }
